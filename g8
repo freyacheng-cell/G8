@@ -1,0 +1,726 @@
+G8 Boomerang Cup Website
+
+Files:
+- index.html: complete responsive single-page website
+
+How to use:
+1. Open index.html in any browser.
+2. Replace the demo campus locations, operating policy, and cleaning details.
+3. Connect the prototype borrowing form to your chosen backend or Google Form before publishing.
+
+The site is self-contained and does not require external libraries.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="G8 Boomerang Cup is a reusable cup borrowing service for UNSW students." />
+  <title>G8 Boomerang Cup | Borrow. Drink. Return.</title>
+  <style>
+    :root{
+      --yellow:#ffd500;
+      --yellow-soft:#fff4ad;
+      --black:#111111;
+      --ink:#242424;
+      --muted:#686868;
+      --paper:#fffdf4;
+      --white:#ffffff;
+      --green:#287c55;
+      --line:rgba(17,17,17,.12);
+      --shadow:0 20px 60px rgba(17,17,17,.12);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color:var(--ink);
+      background:var(--paper);
+      line-height:1.55;
+    }
+    body.modal-open{overflow:hidden}
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    img,svg{display:block;max-width:100%}
+    .container{width:min(1120px, calc(100% - 40px));margin-inline:auto}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    }
+    .eyebrow::before{content:"";width:28px;height:3px;border-radius:99px;background:var(--yellow)}
+    h1,h2,h3,p{margin-top:0}
+    h1{
+      margin-bottom:22px;
+      font-size:clamp(3rem,8vw,6.6rem);
+      line-height:.92;
+      letter-spacing:-.065em;
+      max-width:850px;
+    }
+    h2{
+      font-size:clamp(2.2rem,5vw,4rem);
+      line-height:1;
+      letter-spacing:-.045em;
+      margin-bottom:18px;
+    }
+    h3{font-size:1.25rem;line-height:1.2;margin-bottom:10px}
+    .lead{font-size:clamp(1.05rem,2vw,1.25rem);max-width:650px;color:#3d3d3d}
+    .section-copy{max-width:650px;color:var(--muted)}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      min-height:52px;padding:0 22px;border-radius:999px;border:2px solid var(--black);
+      font-weight:800;transition:.2s ease;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:var(--black);color:var(--white);box-shadow:0 10px 30px rgba(17,17,17,.18)}
+    .btn-primary:hover{background:#2a2a2a}
+    .btn-yellow{background:var(--yellow);color:var(--black)}
+    .btn-ghost{background:transparent}
+    .btn-small{min-height:42px;padding:0 17px;font-size:.92rem}
+    .arrow{font-size:1.2em;transition:.2s ease}
+    .btn:hover .arrow{transform:translateX(3px)}
+
+    /* Navigation */
+    .site-header{
+      position:fixed;inset:0 0 auto;z-index:50;
+      background:rgba(255,253,244,.84);backdrop-filter:blur(18px);
+      border-bottom:1px solid transparent;transition:.2s ease;
+    }
+    .site-header.scrolled{border-color:var(--line)}
+    .nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.03em}
+    .brand-mark{
+      width:44px;height:44px;border-radius:14px;background:var(--yellow);
+      display:grid;place-items:center;border:2px solid var(--black);
+      transform:rotate(-4deg);
+    }
+    .brand-mark svg{width:29px;height:29px}
+    .brand span{display:block;line-height:1}
+    .brand small{display:block;color:var(--muted);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;margin-top:5px}
+    .nav-links{display:flex;align-items:center;gap:28px;font-size:.94rem;font-weight:700}
+    .nav-links a:not(.btn):hover{color:var(--green)}
+    .menu-btn{
+      width:46px;height:46px;border:2px solid var(--black);border-radius:50%;
+      background:var(--white);display:none;align-items:center;justify-content:center;
+    }
+    .menu-btn span,.menu-btn span::before,.menu-btn span::after{
+      content:"";display:block;width:19px;height:2px;background:var(--black);position:relative;transition:.2s;
+    }
+    .menu-btn span::before{position:absolute;top:-6px}
+    .menu-btn span::after{position:absolute;top:6px}
+
+    /* Hero */
+    .hero{
+      min-height:100vh;padding:145px 0 80px;
+      overflow:hidden;position:relative;display:flex;align-items:center;
+    }
+    .hero::before{
+      content:"";position:absolute;width:520px;height:520px;border-radius:50%;
+      background:var(--yellow);right:-120px;top:90px;filter:blur(0);opacity:.9;
+    }
+    .hero::after{
+      content:"";position:absolute;width:280px;height:280px;border:54px solid var(--yellow-soft);
+      border-radius:50%;left:-150px;bottom:-80px;
+    }
+    .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;position:relative;z-index:1}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0 34px}
+    .trust-row{display:flex;flex-wrap:wrap;gap:20px;color:var(--muted);font-size:.92rem;font-weight:650}
+    .trust-item{display:flex;align-items:center;gap:8px}
+    .trust-icon{
+      width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+      color:var(--white);background:var(--green);font-size:.78rem;font-weight:900;
+    }
+    .cup-scene{position:relative;min-height:560px;display:grid;place-items:center}
+    .cup-card{
+      width:min(430px,90%);aspect-ratio:.84;border-radius:44px;background:var(--black);
+      box-shadow:var(--shadow);transform:rotate(4deg);position:relative;overflow:hidden;
+      border:3px solid var(--black);
+    }
+    .cup-card::before{
+      content:"";position:absolute;width:280px;height:280px;border-radius:50%;
+      background:var(--yellow);top:-90px;right:-80px;
+    }
+    .cup-card::after{
+      content:"RETURN • REUSE • REPEAT •";position:absolute;left:22px;bottom:20px;
+      color:var(--yellow);font-weight:900;letter-spacing:.12em;font-size:.72rem;
+    }
+    .cup-illustration{position:absolute;inset:0;display:grid;place-items:center}
+    .cup{
+      width:200px;height:260px;background:var(--white);border:8px solid var(--white);
+      border-radius:30px 30px 58px 58px;position:relative;z-index:2;
+      box-shadow:inset 0 0 0 4px var(--black), 0 25px 55px rgba(0,0,0,.35);
+    }
+    .cup::before{
+      content:"";position:absolute;width:208px;height:34px;background:var(--yellow);
+      border:4px solid var(--black);left:-12px;top:18px;border-radius:14px;
+    }
+    .cup::after{
+      content:"G8";position:absolute;inset:90px 0 auto;text-align:center;
+      color:var(--black);font-size:3.4rem;font-weight:1000;letter-spacing:-.08em;
+    }
+    .boomerang{
+      position:absolute;width:150px;height:150px;right:26px;top:54px;z-index:4;
+      animation:float 4s ease-in-out infinite;
+    }
+    .boomerang path{fill:var(--yellow);stroke:var(--black);stroke-width:7}
+    .mini-card{
+      position:absolute;background:var(--white);border:2px solid var(--black);
+      border-radius:18px;padding:14px 16px;font-weight:800;box-shadow:0 12px 35px rgba(0,0,0,.14);
+      z-index:5;
+    }
+    .mini-card.one{left:0;top:95px;transform:rotate(-8deg)}
+    .mini-card.two{right:-5px;bottom:78px;transform:rotate(7deg)}
+    .mini-card small{display:block;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.09em}
+    @keyframes float{50%{transform:translateY(-14px) rotate(8deg)}}
+
+    /* Shared sections */
+    section{padding:110px 0}
+    .section-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:48px}
+    .section-head > div:first-child{max-width:720px}
+    .kicker{
+      width:fit-content;padding:7px 12px;border-radius:999px;background:var(--yellow-soft);
+      border:1px solid rgba(17,17,17,.12);font-size:.76rem;font-weight:900;
+      letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px;
+    }
+
+    /* Steps */
+    .steps{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .step-card{
+      min-height:310px;padding:28px;border:2px solid var(--black);border-radius:var(--radius);
+      position:relative;overflow:hidden;background:var(--paper);transition:.25s ease;
+    }
+    .step-card:hover{transform:translateY(-7px);box-shadow:var(--shadow)}
+    .step-number{
+      display:flex;align-items:center;justify-content:space-between;
+      font-size:.78rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    }
+    .step-icon{
+      width:66px;height:66px;border:2px solid var(--black);border-radius:20px;background:var(--yellow);
+      display:grid;place-items:center;margin:38px 0 24px;font-size:2rem;
+    }
+    .step-card p{color:var(--muted);margin-bottom:0}
+    .step-card::after{
+      content:"";position:absolute;width:95px;height:95px;border-radius:50%;
+      background:var(--yellow-soft);right:-45px;bottom:-45px;
+    }
+
+    /* Locations */
+    .locations{background:var(--black);color:var(--white);position:relative;overflow:hidden}
+    .locations::before{
+      content:"";position:absolute;width:390px;height:390px;border:70px solid #2b2b2b;
+      border-radius:50%;right:-120px;top:-130px;
+    }
+    .locations .section-copy,.locations .section-head p{color:#bdbdbd}
+    .location-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:stretch}
+    .map{
+      min-height:480px;border:1px solid #3e3e3e;border-radius:32px;
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(255,255,255,.05) 49%, rgba(255,255,255,.05) 51%, transparent 52%),
+        linear-gradient(transparent 48%, rgba(255,255,255,.05) 49%, rgba(255,255,255,.05) 51%, transparent 52%),
+        #1c1c1c;
+      background-size:85px 85px;position:relative;overflow:hidden;
+    }
+    .map::after{
+      content:"UNSW KENSINGTON";position:absolute;left:28px;bottom:25px;
+      font-size:1.35rem;font-weight:900;letter-spacing:.04em;color:#6d6d6d;
+    }
+    .map-road{
+      position:absolute;background:#292929;border:1px solid #363636;border-radius:99px;
+    }
+    .road-a{width:520px;height:35px;transform:rotate(-23deg);left:-90px;top:180px}
+    .road-b{width:440px;height:30px;transform:rotate(58deg);right:-100px;top:180px}
+    .pin{
+      position:absolute;width:38px;height:38px;background:var(--yellow);border:4px solid var(--black);
+      border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 8px 25px rgba(255,213,0,.3);
+    }
+    .pin::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--black);inset:10px}
+    .pin-a{left:34%;top:28%}.pin-b{left:57%;top:52%}.pin-c{left:28%;top:67%}
+    .location-list{display:grid;gap:14px}
+    .location-card{
+      padding:22px 24px;border:1px solid #3e3e3e;border-radius:22px;background:#181818;
+      display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;
+    }
+    .location-letter{
+      width:46px;height:46px;border-radius:14px;background:var(--yellow);color:var(--black);
+      display:grid;place-items:center;font-weight:1000;font-size:1.2rem;
+    }
+    .location-card p{margin:4px 0 0;color:#a7a7a7;font-size:.9rem}
+    .status{
+      font-size:.78rem;font-weight:900;color:#9ee4bf;background:rgba(40,124,85,.22);
+      border:1px solid rgba(158,228,191,.25);padding:6px 9px;border-radius:99px;white-space:nowrap;
+    }
+    .location-note{
+      margin-top:16px;color:#8c8c8c;font-size:.82rem;
+    }
+
+    /* Impact */
+    .impact-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+    .impact-card{
+      background:var(--yellow);border:3px solid var(--black);border-radius:36px;padding:42px;
+      min-height:470px;display:flex;flex-direction:column;justify-content:space-between;
+      box-shadow:16px 16px 0 var(--black);
+    }
+    .impact-card blockquote{
+      margin:0;font-size:clamp(2.1rem,5vw,4.4rem);line-height:.95;font-weight:1000;letter-spacing:-.06em;
+    }
+    .impact-card p{margin:20px 0 0;max-width:510px;font-weight:700}
+    .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .stat-card{
+      padding:28px;border-radius:24px;background:var(--white);border:1px solid var(--line);
+      min-height:180px;display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .stat-value{font-size:2.7rem;font-weight:1000;letter-spacing:-.06em;color:var(--green)}
+    .stat-card p{margin:0;color:var(--muted);font-weight:650}
+    .stat-card.full{grid-column:1/-1;min-height:150px;background:var(--black);color:var(--white)}
+    .stat-card.full .stat-value{color:var(--yellow)}
+    .stat-card.full p{color:#bdbdbd}
+
+    /* FAQ */
+    .faq{background:var(--white);border-top:1px solid var(--line)}
+    .faq-layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:60px;align-items:start}
+    .faq-intro{position:sticky;top:120px}
+    .accordion{border-top:2px solid var(--black)}
+    .faq-item{border-bottom:1px solid var(--line)}
+    .faq-question{
+      width:100%;padding:24px 2px;background:none;border:0;text-align:left;
+      display:flex;justify-content:space-between;gap:20px;align-items:center;font-weight:850;font-size:1.08rem;
+    }
+    .faq-plus{
+      width:30px;height:30px;border:1px solid var(--black);border-radius:50%;
+      display:grid;place-items:center;flex:none;transition:.2s;
+    }
+    .faq-answer{max-height:0;overflow:hidden;transition:max-height .3s ease}
+    .faq-answer p{padding:0 44px 24px 2px;color:var(--muted);margin:0}
+    .faq-item.open .faq-plus{transform:rotate(45deg);background:var(--yellow)}
+    .faq-item.open .faq-answer{max-height:180px}
+
+    /* CTA and footer */
+    .cta{padding:80px 0;background:var(--yellow)}
+    .cta-box{
+      display:flex;justify-content:space-between;align-items:center;gap:30px;
+      background:var(--black);color:var(--white);border-radius:34px;padding:46px;
+    }
+    .cta-box h2{margin-bottom:10px;max-width:720px}
+    .cta-box p{color:#bdbdbd;margin-bottom:0}
+    footer{background:var(--black);color:var(--white);padding:34px 0}
+    .footer-row{display:flex;justify-content:space-between;gap:20px;align-items:center;font-size:.82rem;color:#9f9f9f}
+    .footer-links{display:flex;gap:18px}
+    .footer-links a:hover{color:var(--yellow)}
+
+    /* Modal */
+    .modal{
+      position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;
+      display:none;align-items:center;justify-content:center;padding:20px;
+    }
+    .modal.open{display:flex}
+    .modal-panel{
+      width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--white);
+      border-radius:28px;border:3px solid var(--black);box-shadow:var(--shadow);padding:30px;
+      position:relative;
+    }
+    .modal-close{
+      position:absolute;right:20px;top:20px;width:40px;height:40px;border-radius:50%;
+      border:2px solid var(--black);background:var(--white);font-size:1.4rem;
+    }
+    .modal-panel h2{font-size:2.5rem;padding-right:50px}
+    .form-grid{display:grid;gap:16px;margin-top:24px}
+    label{font-size:.85rem;font-weight:850}
+    input,select{
+      width:100%;height:50px;border:1.5px solid #bcbcbc;border-radius:14px;padding:0 14px;background:#fff;
+      margin-top:7px;
+    }
+    input:focus,select:focus{outline:3px solid var(--yellow-soft);border-color:var(--black)}
+    .form-note{font-size:.78rem;color:var(--muted)}
+    .success{
+      display:none;padding:18px;border-radius:16px;background:#e9f8ef;color:#145838;font-weight:750;
+    }
+
+    /* Reveal */
+    .reveal{opacity:0;transform:translateY(26px);transition:.6s ease}
+    .reveal.visible{opacity:1;transform:none}
+
+    @media (max-width: 900px){
+      .nav-links{
+        position:absolute;left:20px;right:20px;top:84px;background:var(--white);
+        border:2px solid var(--black);border-radius:22px;padding:18px;display:none;
+        flex-direction:column;align-items:stretch;box-shadow:var(--shadow);
+      }
+      .nav-links.open{display:flex}
+      .nav-links .btn{width:100%}
+      .menu-btn{display:flex}
+      .hero-grid,.impact-grid,.location-layout,.faq-layout{grid-template-columns:1fr}
+      .hero{padding-top:120px}
+      .hero::before{width:360px;height:360px;right:-180px}
+      .cup-scene{min-height:500px}
+      .step-grid{grid-template-columns:1fr}
+      .step-card{min-height:250px}
+      .faq-intro{position:static}
+      .cta-box{align-items:flex-start;flex-direction:column}
+    }
+    @media (max-width: 620px){
+      .container{width:min(100% - 28px,1120px)}
+      section{padding:82px 0}
+      .nav{height:70px}
+      .brand small{display:none}
+      .hero{padding-top:105px}
+      h1{font-size:clamp(3rem,15vw,4.7rem)}
+      .hero-actions{flex-direction:column;align-items:stretch}
+      .btn{width:100%}
+      .cup-scene{min-height:410px}
+      .cup-card{width:320px}
+      .cup{transform:scale(.82)}
+      .mini-card{font-size:.8rem;padding:10px 12px}
+      .mini-card.one{left:4px}.mini-card.two{right:4px}
+      .section-head{align-items:flex-start;flex-direction:column}
+      .map{min-height:380px}
+      .location-card{grid-template-columns:auto 1fr}
+      .status{grid-column:2}
+      .impact-card{padding:28px;box-shadow:9px 9px 0 var(--black)}
+      .stat-grid{grid-template-columns:1fr}
+      .stat-card.full{grid-column:auto}
+      .cta-box{padding:30px 24px}
+      .footer-row{align-items:flex-start;flex-direction:column}
+      .modal-panel{padding:25px 20px}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="G8 Boomerang Cup home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M12 15c13 1 23 8 27 16 4-8 10-15 18-20-1 15-6 29-16 39-4 4-10 4-14 0C17 41 12 29 12 15Z" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>G8 Boomerang Cup<small>Borrow · Drink · Return</small></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#how">How it works</a>
+        <a href="#locations">Locations</a>
+        <a href="#impact">Our impact</a>
+        <a href="#faq">FAQ</a>
+        <button class="btn btn-primary btn-small borrow-trigger">Borrow a cup <span class="arrow">→</span></button>
+      </nav>
+
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow">Made for UNSW students</div>
+          <h1>A cup that always comes back.</h1>
+          <p class="lead">
+            Forgot your reusable cup? Borrow a clean G8 Boomerang Cup on campus,
+            enjoy your drink, and return it when you are done.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary borrow-trigger">Borrow a cup <span class="arrow">→</span></button>
+            <a class="btn btn-ghost" href="#how">See how it works</a>
+          </div>
+          <div class="trust-row">
+            <div class="trust-item"><span class="trust-icon">✓</span> Free for UNSW students</div>
+            <div class="trust-item"><span class="trust-icon">✓</span> Professionally cleaned</div>
+            <div class="trust-item"><span class="trust-icon">✓</span> Return at any G8 point</div>
+          </div>
+        </div>
+
+        <div class="cup-scene reveal" aria-label="Reusable G8 cup illustration">
+          <div class="mini-card one"><small>Borrow time</small>Under 30 seconds</div>
+          <div class="cup-card">
+            <svg class="boomerang" viewBox="0 0 180 180" aria-hidden="true">
+              <path d="M27 35c43 2 75 23 91 54 10-25 25-48 45-68-2 48-15 93-48 128-13 14-33 14-47 2C41 126 27 84 27 35Z"/>
+            </svg>
+            <div class="cup-illustration"><div class="cup"></div></div>
+          </div>
+          <div class="mini-card two"><small>Simple return</small>Any G8 return point</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps" id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker">How it works</div>
+            <h2>Three simple steps.</h2>
+            <p class="section-copy">No cup, no problem. Bring your UNSW student ID and join the reuse loop in less than a minute.</p>
+          </div>
+        </div>
+
+        <div class="step-grid">
+          <article class="step-card reveal">
+            <div class="step-number"><span>Step 01</span><span>Borrow</span></div>
+            <div class="step-icon" aria-hidden="true">📱</div>
+            <h3>Show your student ID</h3>
+            <p>Visit a participating G8 point, scan the QR code and verify your UNSW student account.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-number"><span>Step 02</span><span>Enjoy</span></div>
+            <div class="step-icon" aria-hidden="true">☕</div>
+            <h3>Use your cup</h3>
+            <p>Take your coffee, tea or cold drink with you. The cup is durable, lightweight and reusable.</p>
+          </article>
+          <article class="step-card reveal">
+            <div class="step-number"><span>Step 03</span><span>Return</span></div>
+            <div class="step-icon" aria-hidden="true">↩</div>
+            <h3>Bring it back</h3>
+            <p>Return the cup to any G8 return point within 7 days. We clean it and send it back into the loop.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="locations" id="locations">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="kicker" style="background:#2b2b2b;color:#ffd500;border-color:#444">Campus locations</div>
+            <h2>Borrow here.<br>Return anywhere.</h2>
+          </div>
+          <p class="section-copy">Our first G8 points are designed for high-traffic student areas at UNSW Kensington.</p>
+        </div>
+
+        <div class="location-layout">
+          <div class="map reveal" aria-label="Stylised map of UNSW G8 locations">
+            <div class="map-road road-a"></div>
+            <div class="map-road road-b"></div>
+            <div class="pin pin-a" title="Main Library"></div>
+            <div class="pin pin-b" title="Quadrangle"></div>
+            <div class="pin pin-c" title="Business School"></div>
+          </div>
+
+          <div>
+            <div class="location-list">
+              <article class="location-card reveal">
+                <div class="location-letter">A</div>
+                <div><h3>Main Library</h3><p>Borrow and return point · Ground floor</p></div>
+                <span class="status">Open</span>
+              </article>
+              <article class="location-card reveal">
+                <div class="location-letter">B</div>
+                <div><h3>Quadrangle</h3><p>Return point · Near the food court</p></div>
+                <span class="status">Open</span>
+              </article>
+              <article class="location-card reveal">
+                <div class="location-letter">C</div>
+                <div><h3>Business School</h3><p>Borrow and return point · Level 1</p></div>
+                <span class="status">Open</span>
+              </article>
+            </div>
+            <p class="location-note">Demo locations only — replace these with your confirmed collection and return points before publishing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="impact">
+      <div class="container impact-grid">
+        <div class="impact-card reveal">
+          <div>
+            <div class="eyebrow">Why boomerang?</div>
+            <blockquote>Borrow it.<br>Return it.<br>Keep it moving.</blockquote>
+          </div>
+          <p>Every returned cup stays in use and helps reduce the need for single-use takeaway cups on campus.</p>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card reveal">
+            <span class="stat-value" data-count="7">0</span>
+            <p>days to return your borrowed cup</p>
+          </article>
+          <article class="stat-card reveal">
+            <span class="stat-value" data-count="3">0</span>
+            <p>demo return points across campus</p>
+          </article>
+          <article class="stat-card full reveal">
+            <span class="stat-value">1 cup, many drinks</span>
+            <p>A practical campus habit that makes reuse easier for busy students.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="container faq-layout">
+        <div class="faq-intro reveal">
+          <div class="kicker">Questions</div>
+          <h2>Good to know.</h2>
+          <p class="section-copy">Everything you need before borrowing your first G8 Boomerang Cup.</p>
+        </div>
+
+        <div class="accordion reveal">
+          <div class="faq-item open">
+            <button class="faq-question" aria-expanded="true">Who can borrow a cup?<span class="faq-plus">+</span></button>
+            <div class="faq-answer"><p>The service is designed for current UNSW students. Bring your valid student ID or use your UNSW account when scanning the borrowing QR code.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Is it free?<span class="faq-plus">+</span></button>
+            <div class="faq-answer"><p>Yes. This demo website presents the service as free for UNSW students. You can add a deposit or late-return policy later if your final model requires one.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">How are cups cleaned?<span class="faq-plus">+</span></button>
+            <div class="faq-answer"><p>Returned cups are collected, washed and sanitised before they are made available again. Add your final cleaning partner and verified process before launch.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">What happens if I return it late?<span class="faq-plus">+</span></button>
+            <div class="faq-answer"><p>The current concept allows a seven-day borrowing period. The final late-return process can be added once your team confirms the operating policy.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" aria-expanded="false">Can I return it to a different location?<span class="faq-plus">+</span></button>
+            <div class="faq-answer"><p>Yes. You can return your cup to any active G8 return point shown on this website.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-box reveal">
+          <div>
+            <h2>Ready to borrow your first cup?</h2>
+            <p>Bring your UNSW student ID and choose your nearest G8 point.</p>
+          </div>
+          <button class="btn btn-yellow borrow-trigger">Borrow now <span class="arrow">→</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div>© 2026 G8 Boomerang Cup. A student project concept for UNSW students.</div>
+      <div class="footer-links">
+        <a href="#how">How it works</a>
+        <a href="#locations">Locations</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="borrowModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="formContent">
+        <div class="kicker">Borrow request</div>
+        <h2 id="modalTitle">Reserve a G8 cup.</h2>
+        <p class="section-copy">This prototype form demonstrates the borrowing experience. It does not send or store personal data.</p>
+
+        <form class="form-grid" id="borrowForm">
+          <label>Full name
+            <input type="text" name="name" placeholder="Your name" required />
+          </label>
+          <label>UNSW student ID
+            <input type="text" name="zid" placeholder="z1234567" pattern="z[0-9]{7}" title="Use the format z1234567" required />
+          </label>
+          <label>Pick-up location
+            <select name="location" required>
+              <option value="">Choose a location</option>
+              <option>Main Library</option>
+              <option>Quadrangle</option>
+              <option>Business School</option>
+            </select>
+          </label>
+          <button class="btn btn-primary" type="submit">Confirm request <span class="arrow">→</span></button>
+          <p class="form-note">Prototype only. Connect this form to your database, Google Form or booking system before publishing.</p>
+        </form>
+      </div>
+      <div class="success" id="successMessage">
+        Request confirmed for this demo. Show your UNSW student ID at your selected G8 point.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const header = document.getElementById('header');
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    const modal = document.getElementById('borrowModal');
+    const closeModal = document.getElementById('modalClose');
+    const borrowForm = document.getElementById('borrowForm');
+    const formContent = document.getElementById('formContent');
+    const successMessage = document.getElementById('successMessage');
+
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 12));
+
+    menuBtn.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }));
+
+    function showModal(){
+      modal.classList.add('open');
+      document.body.classList.add('modal-open');
+      formContent.style.display = 'block';
+      successMessage.style.display = 'none';
+      setTimeout(() => modal.querySelector('input')?.focus(), 50);
+    }
+
+    function hideModal(){
+      modal.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    document.querySelectorAll('.borrow-trigger').forEach(btn => btn.addEventListener('click', showModal));
+    closeModal.addEventListener('click', hideModal);
+    modal.addEventListener('click', e => { if(e.target === modal) hideModal(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') hideModal(); });
+
+    borrowForm.addEventListener('submit', e => {
+      e.preventDefault();
+      formContent.style.display = 'none';
+      successMessage.style.display = 'block';
+      borrowForm.reset();
+    });
+
+    document.querySelectorAll('.faq-question').forEach(button => {
+      button.addEventListener('click', () => {
+        const item = button.parentElement;
+        const isOpen = item.classList.toggle('open');
+        button.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .13 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    const countObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if(!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.count);
+        let value = 0;
+        const step = Math.max(1, Math.ceil(target / 24));
+        const timer = setInterval(() => {
+          value += step;
+          if(value >= target){ value = target; clearInterval(timer); }
+          el.textContent = value;
+        }, 45);
+        countObserver.unobserve(el);
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+  </script>
+</body>
+</html>
